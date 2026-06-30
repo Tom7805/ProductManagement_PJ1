@@ -2,4 +2,5 @@ SP001|Laptop Dell|1500.0|5
 SP001|Laptop Dell|1500.0|5
 SP001|Laptop Dell|1500.0|5
 IP15|iPhone 15 Pro Max|2.5E7|10
-SW001|Bản quyền Jira Premium|250000.0|15
+SP05|Headphone apple|400000.0|3
+SP06|Máy hút bụi kép|500000.0|3

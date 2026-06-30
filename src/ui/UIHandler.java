@@ -12,7 +12,6 @@ public class UIHandler {
     private Scanner scanner = new Scanner(System.in);
     private ProductService productService;
 
-    // Constructor: Khởi tạo Service ngay khi bật UI
     public UIHandler() {
         ProductRepository repository = ProductRepository.getInstance();
         this.productService = new ProductService(repository);
@@ -32,20 +31,25 @@ public class UIHandler {
 
             int choice = -1;
             try {
-                // BẮT ĐẦU TASK 5: Bọc try-catch để ép ép kiểu an toàn
                 choice = Integer.parseInt(scanner.nextLine());
             } catch (NumberFormatException e) {
                 System.out.println("-> LỖI: Bạn phải nhập SỐ (1-6), vui lòng không gõ chữ!");
-                continue; // Lệnh continue này an toàn vì nó nằm trong while(true)
+                continue;
             }
 
             switch (choice) {
                 case 1:
                     handleAddProduct();
                     break;
-                case 2: System.out.println(">> Đang phát triển..."); break;
-                case 3: System.out.println(">> Đang phát triển..."); break;
-                case 4: System.out.println(">> Đang phát triển..."); break;
+                case 2:
+                    handleUpdate();
+                    break;
+                case 3:
+                    handleDelete();
+                    break;
+                case 4:
+                    handleSearch();
+                    break;
                 case 5:
                     handleShowAll();
                     break;
@@ -58,7 +62,9 @@ public class UIHandler {
         }
     }
 
-    // --- CÁC HÀM XỬ LÝ CHỨC NĂNG RIÊNG BIỆT ---
+    // ==============================================================
+    // CÁC HÀM XỬ LÝ CHỨC NĂNG RIÊNG BIỆT
+    // ==============================================================
 
     private void handleAddProduct() {
         System.out.println("\n--- THÊM SẢN PHẨM MỚI ---");
@@ -68,21 +74,68 @@ public class UIHandler {
         System.out.print("Nhập Tên sản phẩm: ");
         String name = scanner.nextLine();
 
-        System.out.print("Nhập Giá: ");
-        double price = scanner.nextDouble();
-
-        System.out.print("Nhập Số lượng: ");
-        int quantity = scanner.nextInt();
-        scanner.nextLine(); // Dọn rác phím Enter
+        // Sử dụng hàm Helper để nhập liệu an toàn
+        double price = getValidDouble("Nhập Giá: ");
+        int quantity = getValidInt("Nhập Số lượng: ");
 
         Product newProduct = new Product(id, name, price, quantity);
 
         try {
-            // Ném dữ liệu sang Service để kiểm duyệt và lưu
             productService.addProduct(newProduct);
             System.out.println("=> THÀNH CÔNG: Đã lưu sản phẩm!");
         } catch (InvalidProductException e) {
+            System.err.println("=> LỖI NGHIỆP VỤ: " + e.getMessage());
+        }
+    }
+
+    private void handleUpdate() {
+        System.out.println("\n--- CẬP NHẬT SẢN PHẨM ---");
+        System.out.print("Nhập ID sản phẩm cần sửa: ");
+        String id = scanner.nextLine();
+
+        System.out.print("Nhập Tên sản phẩm mới: ");
+        String name = scanner.nextLine();
+
+        double price = getValidDouble("Nhập Giá mới: ");
+        int quantity = getValidInt("Nhập Số lượng mới: ");
+
+        Product updatedProduct = new Product(id, name, price, quantity);
+
+        try {
+            productService.updateProduct(updatedProduct);
+            System.out.println("=> THÀNH CÔNG: Đã cập nhật sản phẩm!");
+        } catch (InvalidProductException e) {
             System.err.println("=> LỖI: " + e.getMessage());
+        }
+    }
+
+    private void handleDelete() {
+        System.out.println("\n--- XÓA SẢN PHẨM ---");
+        System.out.print("Nhập ID sản phẩm cần xóa: ");
+        String id = scanner.nextLine();
+
+        try {
+            productService.deleteProduct(id);
+            System.out.println("=> THÀNH CÔNG: Đã xóa sản phẩm!");
+        } catch (InvalidProductException e) {
+            System.err.println("=> LỖI: " + e.getMessage());
+        }
+    }
+
+    private void handleSearch() {
+        System.out.println("\n--- TÌM KIẾM SẢN PHẨM ---");
+        System.out.print("Nhập từ khóa tên sản phẩm: ");
+        String keyword = scanner.nextLine();
+
+        List<Product> list = productService.searchByName(keyword);
+
+        if (list.isEmpty()) {
+            System.out.println("=> Không tìm thấy sản phẩm nào khớp với từ khóa: '" + keyword + "'");
+        } else {
+            System.out.println("=> KẾT QUẢ TÌM KIẾM:");
+            for (Product p : list) {
+                System.out.println(p.toString());
+            }
         }
     }
 
@@ -95,6 +148,34 @@ public class UIHandler {
         } else {
             for (Product p : list) {
                 System.out.println(p.toString());
+            }
+        }
+    }
+
+    // ==============================================================
+    // CÁC HÀM HELPER: BẮT LỖI NHẬP LIỆU (EXCEPTION HANDLING)
+    // ==============================================================
+
+    // Hàm ép người dùng nhập đúng định dạng số thực (Double)
+    private double getValidDouble(String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            try {
+                return Double.parseDouble(scanner.nextLine());
+            } catch (NumberFormatException e) {
+                System.out.println("-> LỖI ĐỊNH DẠNG: Vui lòng chỉ nhập số, không gõ chữ hay ký tự đặc biệt!");
+            }
+        }
+    }
+
+    // Hàm ép người dùng nhập đúng định dạng số nguyên (Integer)
+    private int getValidInt(String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            try {
+                return Integer.parseInt(scanner.nextLine());
+            } catch (NumberFormatException e) {
+                System.out.println("-> LỖI ĐỊNH DẠNG: Vui lòng chỉ nhập số nguyên!");
             }
         }
     }
